@@ -4,14 +4,14 @@
 
 | Công cụ | Dùng cho việc gì | Chỗ AI gợi ý sai và cách bạn phát hiện |
 |---|---|---|
-| OpenAI Codex | Đề xuất sáu giả thuyết, soạn mã cho 21 TODO, chạy test để tái hiện và sửa B1–B4, sinh log và bằng chứng theo MSHV, soạn bản nháp báo cáo từ JSON. | Lần đầu Codex chạy lệnh bằng Python mặc định, dùng mã hóa cp1252. Lệnh báo `UnicodeEncodeError` khi in tiếng Việt. Codex chạy lại với Python 3.12 trong môi trường ảo và cờ `-X utf8`. |
+| OpenAI Codex | Em dùng Codex để đề xuất sáu dự đoán, soạn mã cho 21 TODO, tái hiện và sửa B1–B4, chạy kiểm thử, sinh log theo MSHV của em và viết bản nháp báo cáo từ số liệu. | Lần đầu Codex chạy lệnh bằng Python mặc định. Log hiện `UnicodeEncodeError` khi chương trình in tiếng Việt với mã hóa cp1252. Codex chạy lại bằng Python 3.12 trong môi trường ảo với cờ `-X utf8`. |
 
-Codex kiểm tra chéo CP5 từ `results/cp5_time.json` bằng cách chia độ dời của từng đoạn trong `world_shift_tau0` cho vận tốc tương ứng rồi đổi sang ms. Kết quả là 105,38 ms ở S1 và 104,71 ms ở S2, đều cách kết quả quét lưới 105,00 ms dưới 0,5 ms. Học viên cần bổ sung phép kiểm tra mình trực tiếp thực hiện.
+Em dùng kết quả kiểm tra chéo do Codex chạy để đối chiếu hai cách ước lượng độ trễ. Trong `results/cp5_time.json`, lấy độ dời cọc khi chưa bù thời gian chia cho vận tốc robot cho ra 105,38 ms ở S1 và 104,71 ms ở S2. Cả hai cách kết quả quét lưới 105,00 ms dưới 0,5 ms. Độ dời ở S1 gần gấp đôi S2 vì robot chạy nhanh gấp đôi, còn độ trễ tính ra gần như nhau.
 
 ## Việc tốn nhiều thời gian nhất
 
-Nội dung để học viên tự xác nhận. CP5 có nhiều bước cần đối chiếu, gồm dấu trừ của τ trong timestamp, chiều của chuỗi biến đổi và cách xử lý yaw khi qua ±π. Một lỗi ở các bước này có thể làm sai cả phép chiếu và deskew. Học viên cần bổ sung bước mà mình thực sự mất nhiều thời gian nhất.
+Phần em cần đọc kỹ nhất là CP5 vì phải phân biệt thời điểm đo của từng điểm LiDAR với thời điểm chụp ảnh. Em hiểu dấu trừ trong `scan_stamp - τ + t_rel` theo cách này. Driver ghi mốc trễ, nên phải lùi về đầu vòng quét thật rồi mới cộng thời gian tương đối của từng điểm. Sau đó mới dùng pose ở hai thời điểm để đưa điểm LiDAR về hệ camera.
 
 ## Một điều bạn sẽ kiểm tra ngay khi làm với robot thật
 
-Gợi ý để học viên tự xác nhận. Kiểm tra camera và LiDAR có dùng chung mốc đồng hồ không. Sau đó quay robot trước một vách thẳng và xem RMS tường có giảm sau deskew không.
+Em sẽ kiểm tra ngay camera và LiDAR có dùng chung mốc đồng hồ và ghi đúng thời điểm đo hay không. Sau đó em sẽ cho robot quay tại chỗ trước một vách thẳng rồi so RMS tường trước và sau deskew. Trên log mô phỏng, chỉ số này giảm từ 14,05 cm xuống 1,66 cm, nên em sẽ dùng cùng phép đo để xem bù chuyển động có hiệu quả trên robot thật không.
